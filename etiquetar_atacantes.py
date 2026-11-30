@@ -51,6 +51,7 @@ ORDEN = [
     "sondeo_rdp",            # solicitud de conexion RDP (cookie mstshash) mandada al puerto web
     "anti_honeypot",         # verifica si la shell es real (H-003)
     "perfilado_sistema",     # mide CPU/RAM/SO (H-006)
+    "validador_credenciales", # echo ok en hexadecimal por exec tras el login: comprueba que el login sirve (campania 27-30/11)
     "fuerza_bruta_ssh",      # muchos logins, sin llegar a usar shell
     "sondeo_ssh_corto",      # conexiones SSH de menos de 1 s (H-004)
     "sondeo_ci_jenkins",     # /crumbIssuer, /hudson, /api/json: busca Jenkins
@@ -73,6 +74,9 @@ FIRMAS_CMD = {
     "credenciales_cloud": R(r"\.aws/credentials|169\.254\.169\.254|\bmetadata\.google\.internal\b|\.docker/config|\.kube/config|AWS_(SECRET|ACCESS)"),
     "anti_honeypot": R(r"\bf?_?check_[0-9a-f]{16,}|\$\(\(\s*\d+\s*[*+\-]\s*\d+|\bset\s+--\s+\S*check_"),
     "perfilado_sistema": R(r"/proc/(cpuinfo|meminfo)|\bnproc\b|\blscpu\b|\buname\b|\bfree\s+-[mhg]\b|/etc/(os-release|issue)\b"),
+    # Solo la forma vista (27-30/11, 11063 veces desde 3 IPs): echo -e "\x6F\x6B" (los bytes de "ok"). Que sea una herramienta que
+    # prueba contrasenas y confirma el login con ese echo es una lectura, no algo confirmado.
+    "validador_credenciales": R(r"^\s*echo\s+-e\s+[\"']?\\x6f\\x6b[\"']?\s*$"),
 }
 FIRMAS_HTTP = {
     "mcp_buscador": R(r"^/(api/)?(mcp|sse)(/|$|\?)"),
